@@ -1,0 +1,16 @@
+{
+  "name": "StockLink SA",
+  "short_name": "StockLink",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10251d",
+  "theme_color": "#10251d",
+  "icons": [
+    {
+      "src": "/stocklink-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
