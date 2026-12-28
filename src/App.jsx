@@ -20,6 +20,8 @@ export default function App(){
     const {data,error}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
     if(error){setAuthError(error.message);return;}
     setProfile(data);
+    const {data:roleData}=await supabase.rpc("get_my_admin_role");
+    setAdminRole(roleData||"user");
   },[]);
 
   useEffect(()=>{
@@ -48,11 +50,23 @@ export default function App(){
     if(p.error)setAuthError(p.error.message);else setProducts(p.data||[]);
     if(o.error)setAuthError(o.error.message);else setOrders(o.data||[]);
     if(q.error)setAuthError(q.error.message);else setQuotes(q.data||[]);
-    if(profile.is_admin){
-      const [a,l,pay]=await Promise.all([supabase.from("profiles").select("*").order("created_at",{ascending:false}),supabase.from("admin_audit_logs").select("*").order("created_at",{ascending:false}).limit(100),supabase.from("payment_transactions").select("*").order("created_at",{ascending:false}).limit(100)]);
+    if(adminRole!=="user"||profile.is_admin){
+      const [a,l,pay]=await Promise.all([
+        supabase.from("profiles").select("*").order("created_at",{ascending:false}),
+        supabase.from("admin_audit_logs").select("*").order("created_at",{ascending:false}).limit(100),
+        supabase.from("payment_transactions").select("*").order("created_at",{ascending:false}).limit(100)
+      ]);
       if(!a.error)setProfiles(a.data||[]);
       if(!l.error)setAuditLogs(l.data||[]);
       if(!pay.error)setPaymentRecords(pay.data||[]);
+      if(adminRole==="super_admin"){
+        const {data:acct,error:acctError}=await supabase.functions.invoke("admin-account-management",{body:{action:"list"}});
+        if(!acctError&&acct?.accounts)setManagedAccounts(acct.accounts);
+      }
+    }
+    if(tab==="map"){
+      const {data:loc,error:locError}=await supabase.from("business_map_locations").select("*").order("updated_at",{ascending:false});
+      if(!locError)setLocations(loc||[]);
     }
     setLoading(false);
   },[session,profile,adminRole,tab]);
