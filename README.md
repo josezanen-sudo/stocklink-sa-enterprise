@@ -45,3 +45,24 @@ StockLink SA is a South African B2B wholesale marketplace, launching in Durban a
 - Admin role assignment is not user-editable; the owner email is bootstrapped by the database signup trigger.
 - All exposed marketplace tables have RLS enabled.
 - No payment secrets or service-role keys are stored in the frontend.
+
+
+## Storage, payments and audit records
+
+Supabase Storage buckets are provisioned by the database migrations:
+
+- `product-images`: public product images, max 5 MB, JPEG/PNG/WebP. Upload path: `<auth-user-id>/<uuid>.<extension>`.
+- `supplier-documents`: private supplier verification documents, max 10 MB, PDF/JPEG/PNG. Upload path: `<auth-user-id>/<timestamp>_<filename>`.
+
+Storage object policies restrict supplier uploads and private document access to the owner and administrators. Do not put identity or company verification documents in the public product image bucket.
+
+The database also includes:
+- `products.image_url` for public product image URLs.
+- `payment_transactions` for gateway references, ZAR amounts and payment statuses. Only a trusted server/webhook should create or update payment records; the browser client has read access for authorised order parties and administrators.
+- `admin_audit_logs` for marketplace row changes, with administrator-only read access.
+
+## Backups
+
+Supabase Free projects do not include automatic daily database backups. Create regular off-site logical database exports with the Supabase CLI, and separately back up Storage objects: database backups contain Storage metadata, not the actual uploaded files. See the [Supabase backup guide](https://supabase.com/docs/guides/platform/backups) and [Free-plan backup FAQ](https://supabase.com/kb/faqs/platform/free-plan-backups).
+
+Before commercial launch, configure a scheduled export to a separate private backup location, test restoring it, and keep a separate copy of product images and supplier documents. Never commit database passwords, service-role keys, or gateway secrets to this repository.
