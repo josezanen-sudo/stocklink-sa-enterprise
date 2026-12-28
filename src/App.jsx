@@ -93,7 +93,15 @@ export default function App(){
     if(error){setAuthError(error.message);return;}
     notify("Supplier status updated.");loadWorkspace();
   }
-  async function respondToQuote(q){\n    const price=window.prompt("Enter your quotation price in ZAR");\n    if(price===null||!Number.isFinite(Number(price))||Number(price)<=0)return;\n    const response=window.prompt("Add a note for the buyer (optional)")||"";\n    const {error}=await supabase.from("quote_requests").update({quoted_price:Number(price),supplier_response:response,status:"quoted"}).eq("id",q.id);\n    if(error){setAuthError(error.message);return;}\n    notify("Quotation sent to the buyer.");loadWorkspace();\n  }\n  async function updateOrder(id,status){
+  async function respondToQuote(q){
+    const price=window.prompt("Enter your quotation price in ZAR");
+    if(price===null||!Number.isFinite(Number(price))||Number(price)<=0)return;
+    const response=window.prompt("Add a note for the buyer (optional)")||"";
+    const {error}=await supabase.from("quote_requests").update({quoted_price:Number(price),supplier_response:response,status:"quoted"}).eq("id",q.id);
+    if(error){setAuthError(error.message);return;}
+    notify("Quotation sent to the buyer.");loadWorkspace();
+  }
+  async function updateOrder(id,status){
     const {error}=await supabase.from("orders").update({status}).eq("id",id);
     if(error){setAuthError(error.message);return;}
     notify("Order status updated.");loadWorkspace();
